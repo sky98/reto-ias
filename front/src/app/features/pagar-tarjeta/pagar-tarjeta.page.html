@@ -124,13 +124,14 @@
     }
 
     <form
+      [formGroup]="form"
       (ngSubmit)="pagar()"
       novalidate
       [attr.aria-busy]="enviando() ? 'true' : null"
     >
       <div class="field">
         <label for="cuenta">Cuenta de origen</label>
-        <select id="cuenta" [formControl]="cuenta" name="cuenta">
+        <select id="cuenta" formControlName="cuenta">
           @for (cuenta of cuentas; track cuenta.numero) {
             <option [value]="cuenta.numero">
               {{ enmascararCuenta(cuenta.numero) }}

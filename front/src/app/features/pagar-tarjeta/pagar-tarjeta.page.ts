@@ -10,7 +10,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { finalize } from 'rxjs';
 import { aTextoMoneda, formatearPesos, parsearPesos } from '../../core/moneda';
 import { ApiError, EstadoTarjeta, PagoRegistrado } from '../../core/models';
@@ -44,6 +49,15 @@ export class PagarTarjetaPage {
   readonly montoTexto = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required],
+  });
+
+  /**
+   * FormGroup obligatorio para que Angular intercepte el submit y evite el
+   * GET nativo del navegador. Sin él, el formulario recargaba la página.
+   */
+  readonly form = new FormGroup({
+    cuenta: this.cuenta,
+    montoTexto: this.montoTexto,
   });
 
   readonly estado = signal<EstadoTarjeta | null>(null);

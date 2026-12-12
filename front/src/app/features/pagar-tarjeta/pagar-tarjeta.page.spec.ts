@@ -160,6 +160,22 @@ describe('PagarTarjetaPage', () => {
     expect(texto).toContain('Al día');
   });
 
+  it('el submit del formulario envía el pago y no recarga la página', () => {
+    crear();
+    fixture.componentInstance.usarMinimo();
+    fixture.detectChanges();
+
+    const boton = fixture.nativeElement.querySelector(
+      'form button[type="submit"]',
+    ) as HTMLButtonElement;
+    boton.click();
+
+    const peticion = http.expectOne(urlPago);
+    expect(peticion.request.method).toBe('POST');
+    peticion.flush(pago);
+    http.expectOne(urlEstado).flush(estadoAlDia);
+  });
+
   it('mapea el error de monto del servidor junto al campo', () => {
     crear();
     fixture.componentInstance.usarTotal();
