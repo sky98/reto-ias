@@ -37,9 +37,9 @@ make ps       # estado
 ## Pruebas
 
 ```bash
-make test        # backend (31) + frontend (15)
+make test        # backend (31) + frontend (16)
 make test-back   # 9 dominio + 16 contrato/concurrencia/idempotencia + 6 arquitectura
-make test-front  # 15 pruebas, incluida la revisión axe
+make test-front  # 16 pruebas, incluida la revisión axe
 make test-a11y   # solo la revisión automática de accesibilidad (axe-core)
 ```
 

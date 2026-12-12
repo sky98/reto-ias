@@ -127,6 +127,28 @@ describe('PagarTarjetaPage', () => {
     expect(fixture.componentInstance.montoTexto.value).toBe('489.720');
   });
 
+  it('deshabilita Pagar si no hay un monto válido', () => {
+    crear();
+    const botonPagar = () =>
+      fixture.nativeElement.querySelector(
+        'form button[type="submit"]',
+      ) as HTMLButtonElement;
+
+    expect(botonPagar().disabled).toBe(true);
+
+    fixture.componentInstance.usarMinimo();
+    fixture.detectChanges();
+    expect(botonPagar().disabled).toBe(false);
+
+    fixture.componentInstance.montoTexto.setValue('9.999');
+    fixture.detectChanges();
+    expect(botonPagar().disabled).toBe(true);
+
+    fixture.componentInstance.montoTexto.setValue('500.000');
+    fixture.detectChanges();
+    expect(botonPagar().disabled).toBe(false);
+  });
+
   it('no envía un pago menor a 10.000', () => {
     crear();
     fixture.componentInstance.montoTexto.setValue('9.999');

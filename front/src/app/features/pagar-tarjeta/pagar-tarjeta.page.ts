@@ -67,8 +67,24 @@ export class PagarTarjetaPage {
   readonly errorGeneral = signal<string | null>(null);
   readonly errorMonto = signal<string | null>(null);
   readonly claveIdempotencia = signal<string | null>(null);
+  readonly montoActual = signal<number | null>(null);
 
   readonly resumen = computed(() => this.errorGeneral() ?? this.errorMonto());
+
+  readonly montoValido = computed(() => {
+    const estado = this.estado();
+    const monto = this.montoActual();
+    if (!estado || monto === null || monto <= 0) {
+      return false;
+    }
+    if (monto > estado.pagoTotalPendiente) {
+      return false;
+    }
+    if (estado.pagoTotalPendiente < 10_000) {
+      return monto === estado.pagoTotalPendiente;
+    }
+    return monto >= 10_000;
+  });
 
   constructor() {
     this.cargarEstado();
@@ -83,7 +99,8 @@ export class PagarTarjetaPage {
 
     this.montoTexto.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((texto) => {
+        this.montoActual.set(parsearPesos(texto));
         this.errorMonto.set(null);
         this.claveIdempotencia.set(null);
         this.resultado.set(null);
@@ -118,6 +135,7 @@ export class PagarTarjetaPage {
     this.estado.set(null);
     this.reiniciarIntento();
     this.montoTexto.setValue('', { emitEvent: false });
+    this.montoActual.set(null);
     this.cargarEstado();
   }
 
@@ -125,10 +143,7 @@ export class PagarTarjetaPage {
     const input = event.target as HTMLInputElement;
     const texto = aTextoMoneda(input.value);
     input.value = texto;
-    this.montoTexto.setValue(texto, { emitEvent: false });
-    this.errorMonto.set(null);
-    this.claveIdempotencia.set(null);
-    this.resultado.set(null);
+    this.montoTexto.setValue(texto);
   }
 
   usarMinimo(): void {
@@ -180,6 +195,7 @@ export class PagarTarjetaPage {
           this.resultado.set(pago);
           this.claveIdempotencia.set(null);
           this.montoTexto.setValue('', { emitEvent: false });
+          this.montoActual.set(null);
           this.cargarEstado();
         },
         error: (error: unknown) => this.manejarError(error),

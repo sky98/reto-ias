@@ -193,7 +193,7 @@
       <button
         type="submit"
         class="button button--primary"
-        [disabled]="enviando() || !estado()"
+        [disabled]="enviando() || !estado() || !montoValido()"
       >
         {{ enviando() ? 'Procesando…' : 'Pagar' }}
       </button>
