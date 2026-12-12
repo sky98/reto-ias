@@ -1,0 +1,6 @@
+dependencies {
+    implementation project(':model')
+    implementation 'io.projectreactor:reactor-core'
+
+    testImplementation project(':model')
+}

@@ -1,0 +1,41 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: pagos-tarjeta
+  r2dbc:
+    url: ${SPRING_R2DBC_URL:r2dbc:postgresql://localhost:5432/pagos}
+    username: ${SPRING_R2DBC_USERNAME:pagos}
+    password: ${SPRING_R2DBC_PASSWORD:pagos}
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: ${DB_POOL_MAX_SIZE:20}
+      max-acquire-time: 2s
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+app:
+  reloj:
+    modo: ${RELOJ_MODO:fijo}
+    instante: ${RELOJ_INSTANTE:2026-12-16T15:00:00Z}
+  core:
+    delay-ms: ${CORE_DELAY_MS:300}
+    timeout-ms: ${CORE_TIMEOUT_MS:6000}
+    cuenta-sin-fondos: ${CORE_CUENTA_SIN_FONDOS:00451239917}
+  pago:
+    lease-seconds: ${PAGO_LEASE_SECONDS:60}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    co.com.guayacan.pagos: INFO

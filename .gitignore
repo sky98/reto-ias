@@ -1,0 +1,26 @@
+# Gradle
+back/.gradle/
+back/build/
+back/build-cache/
+**/build/
+!**/src/**/build/
+
+# Node / Angular
+front/node_modules/
+front/dist/
+front/.angular/
+front/coverage/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Entorno
+.env
+*.log
+.DS_Store
+
+# Salidas de pruebas
+perf/results/
+a11y/report/
