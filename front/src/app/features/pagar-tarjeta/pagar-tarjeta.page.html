@@ -1,0 +1,233 @@
+<section class="workspace" aria-labelledby="titulo-pantalla">
+  <h2 id="titulo-pantalla" class="sr-only">Pagar tarjeta de crédito</h2>
+
+  <article class="card" aria-labelledby="titulo-tarjeta">
+    <div class="card__header">
+      <div>
+        <p class="eyebrow">Sesión de {{ tarjetaId.value }}</p>
+        <h2 id="titulo-tarjeta">Tu tarjeta</h2>
+      </div>
+      <div class="selector">
+        <label for="tarjeta">Tarjeta</label>
+        <select id="tarjeta" [formControl]="tarjetaId" name="tarjeta">
+          @for (tarjeta of tarjetas; track tarjeta.id) {
+            <option [value]="tarjeta.id">
+              {{ tarjeta.numero }} · {{ tarjeta.franquicia }} ·
+              {{ etiquetaEstado(tarjeta.estado) }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <p class="hint" role="status">Consultando la tarjeta…</p>
+    }
+
+    @if (estado(); as e) {
+      <div class="resumen" aria-live="polite">
+        <div class="tarjeta-linea">
+          <strong class="numero">{{ e.tarjeta.numero }}</strong>
+          <span class="badge" [class.badge--mora]="e.situacion === 'EN_MORA'">
+            {{ e.situacion === 'EN_MORA' ? 'En mora' : 'Al día' }}
+          </span>
+          <span class="badge badge--estado">
+            {{ etiquetaEstado(e.tarjeta.estado) }}
+          </span>
+        </div>
+
+        <dl class="datos">
+          <div>
+            <dt>Fecha límite de pago</dt>
+            <dd>{{ e.fechaLimitePago }}</dd>
+          </div>
+          <div>
+            <dt>Pago mínimo pendiente</dt>
+            <dd>{{ formatearPesos(e.pagoMinimoPendiente) }}</dd>
+          </div>
+          <div>
+            <dt>Pago total pendiente</dt>
+            <dd>{{ formatearPesos(e.pagoTotalPendiente) }}</dd>
+          </div>
+          <div>
+            <dt>Cupo disponible</dt>
+            <dd>{{ formatearPesos(e.cupoDisponible) }}</dd>
+          </div>
+        </dl>
+
+        <details class="detalle">
+          <summary>Ver detalle de la deuda</summary>
+          <dl class="datos datos--detalle">
+            <div>
+              <dt>Intereses de mora</dt>
+              <dd>{{ formatearPesos(e.pendiente.interesMora) }}</dd>
+            </div>
+            <div>
+              <dt>Cuota de manejo y seguros</dt>
+              <dd>{{ formatearPesos(e.pendiente.cuotaManejo) }}</dd>
+            </div>
+            <div>
+              <dt>Intereses corrientes</dt>
+              <dd>{{ formatearPesos(e.pendiente.interesCorriente) }}</dd>
+            </div>
+            <div>
+              <dt>Capital facturado</dt>
+              <dd>{{ formatearPesos(e.pendiente.capitalFacturado) }}</dd>
+            </div>
+            <div>
+              <dt>Capital no facturado</dt>
+              <dd>{{ formatearPesos(e.pendiente.capitalNoFacturado) }}</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
+    }
+  </article>
+
+  <article class="card" aria-labelledby="titulo-formulario">
+    <div class="card__header">
+      <div>
+        <p class="eyebrow">Débito a cuenta de ahorros</p>
+        <h2 id="titulo-formulario">Pagar</h2>
+      </div>
+      <button
+        type="button"
+        class="button button--ghost"
+        (click)="cargarEstado()"
+        [disabled]="cargando() || enviando()"
+      >
+        Actualizar estado
+      </button>
+    </div>
+
+    @if (resumen(); as mensaje) {
+      <div
+        #resumenRef
+        class="alert alert--error"
+        role="alert"
+        tabindex="-1"
+        aria-live="assertive"
+      >
+        {{ mensaje }}
+      </div>
+    }
+
+    @if (resultado(); as p) {
+      <div class="alert alert--ok" role="status" aria-live="polite">
+        <strong>Pago aplicado.</strong>
+        Recibimos el pago {{ p.id }} por {{ formatearPesos(p.monto) }}.
+        Tu pago mínimo pendiente quedó en
+        {{ formatearPesos(p.pagoMinimoPendiente) }} y el total en
+        {{ formatearPesos(p.pagoTotalPendiente) }}. Situación:
+        {{ p.situacion === 'EN_MORA' ? 'en mora' : 'al día' }}.
+      </div>
+    }
+
+    <form
+      (ngSubmit)="pagar()"
+      novalidate
+      [attr.aria-busy]="enviando() ? 'true' : null"
+    >
+      <div class="field">
+        <label for="cuenta">Cuenta de origen</label>
+        <select id="cuenta" [formControl]="cuenta" name="cuenta">
+          @for (cuenta of cuentas; track cuenta.numero) {
+            <option [value]="cuenta.numero">
+              {{ enmascararCuenta(cuenta.numero) }}
+            </option>
+          }
+        </select>
+        <p class="hint">Solo se muestran los últimos 4 dígitos.</p>
+      </div>
+
+      <fieldset class="quick">
+        <legend>Montos rápidos</legend>
+        <button
+          type="button"
+          class="button button--soft"
+          (click)="usarMinimo()"
+          [disabled]="!estado() || enviando()"
+        >
+          Pago mínimo
+          <span aria-hidden="true">
+            ({{ formatearPesos(estado()?.pagoMinimoPendiente ?? 0) }})
+          </span>
+        </button>
+        <button
+          type="button"
+          class="button button--soft"
+          (click)="usarTotal()"
+          [disabled]="!estado() || enviando()"
+        >
+          Pago total
+          <span aria-hidden="true">
+            ({{ formatearPesos(estado()?.pagoTotalPendiente ?? 0) }})
+          </span>
+        </button>
+      </fieldset>
+
+      <div class="field">
+        <label for="monto">Valor a pagar (COP)</label>
+        <input
+          id="monto"
+          name="monto"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          [value]="montoTexto.value"
+          (input)="escribirMonto($event)"
+          [attr.aria-invalid]="errorMonto() ? 'true' : null"
+          [attr.aria-describedby]="
+            errorMonto() ? 'monto-ayuda monto-error' : 'monto-ayuda'
+          "
+        />
+        <p id="monto-ayuda" class="hint">
+          Pesos enteros. Se muestra con punto de miles, por ejemplo 1.250.000.
+        </p>
+        @if (errorMonto()) {
+          <p id="monto-error" class="field__error">{{ errorMonto() }}</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="button button--primary"
+        [disabled]="enviando() || !estado()"
+      >
+        {{ enviando() ? 'Procesando…' : 'Pagar' }}
+      </button>
+    </form>
+
+    @if (resultado(); as p) {
+      <section class="resultado" aria-labelledby="titulo-resultado">
+        <h3 id="titulo-resultado">Imputación del pago</h3>
+        <dl class="datos datos--detalle">
+          <div>
+            <dt>Intereses de mora</dt>
+            <dd>{{ formatearPesos(p.imputacion.interesMora) }}</dd>
+          </div>
+          <div>
+            <dt>Cuota de manejo y seguros</dt>
+            <dd>{{ formatearPesos(p.imputacion.cuotaManejo) }}</dd>
+          </div>
+          <div>
+            <dt>Intereses corrientes</dt>
+            <dd>{{ formatearPesos(p.imputacion.interesCorriente) }}</dd>
+          </div>
+          <div>
+            <dt>Capital facturado</dt>
+            <dd>{{ formatearPesos(p.imputacion.capitalFacturado) }}</dd>
+          </div>
+          <div>
+            <dt>Capital no facturado</dt>
+            <dd>{{ formatearPesos(p.imputacion.capitalNoFacturado) }}</dd>
+          </div>
+        </dl>
+        <p class="hint">
+          Cuenta de origen: {{ p.cuentaOrigen }} · Recibido:
+          {{ p.recibidoEn }} · Estado: {{ p.estado }}
+        </p>
+      </section>
+    }
+  </article>
+</section>
