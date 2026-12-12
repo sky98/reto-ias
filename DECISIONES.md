@@ -1,10 +1,13 @@
 # Registro de decisiones — DS-FS-20261210-kevw
 
-Inicio: __(se registra al abrir el enunciado)__ · Fin de la Parte 1: __(se registra)__ · Fin: __(se registra)__
+Inicio: 2026-12-11 21:55 (aprox.) · Fin de la Parte 1: 2026-12-11 23:52 · Fin: 2026-12-12 00:08
 
-> Este repositorio es la base de preparación del reto. En el ensayo cronometrado
-> se completan las tres horas. Las decisiones y los trade-offs ya están tomados y
-> verificados con las pruebas.
+> **Nota sobre las horas:** esta es la sesión real de preparación del repositorio,
+> no un ensayo cronometrado de 120 min. El inicio es aproximado (primera
+> actividad registrada de la sesión; los repositorios ya se estaban revisando a
+> las 22:37). Los commits van de las 23:05 a las 00:07. Para la entrega
+> cronometrada se debe hacer un ensayo de 120 min y reemplazar estas horas por
+> las del ensayo.
 
 ## Supuestos
 
